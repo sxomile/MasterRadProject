@@ -1,0 +1,38 @@
+{
+  "$jsonSchema": {
+    "description": "Case 6: a product is either a part or an assembly, never both; replaces CK_Proizvod_Vrsta and the check on Kolicina",
+    "bsonType": "object",
+    "required": ["vrsta"],
+    "oneOf": [
+      {
+        "description": "D = part: weight and price, no components",
+        "properties": {
+          "vrsta": { "enum": ["D"] },
+          "tezina": { "bsonType": "decimal" },
+          "cena": { "bsonType": "decimal" }
+        },
+        "required": ["tezina", "cena"],
+        "not": { "required": ["stavke"] }
+      },
+      {
+        "description": "S = assembly: a list of components (may be empty), no weight or price",
+        "properties": {
+          "vrsta": { "enum": ["S"] },
+          "stavke": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "object",
+              "required": ["proizvodSifra", "kolicina"],
+              "properties": {
+                "proizvodSifra": { "bsonType": "int" },
+                "kolicina": { "bsonType": "int", "minimum": 1 }
+              }
+            }
+          }
+        },
+        "required": ["stavke"],
+        "not": { "anyOf": [{ "required": ["tezina"] }, { "required": ["cena"] }] }
+      }
+    ]
+  }
+}

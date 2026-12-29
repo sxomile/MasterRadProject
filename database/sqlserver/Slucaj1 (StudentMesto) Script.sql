@@ -1,0 +1,38 @@
+
+
+
+
+
+
+CREATE TABLE Mesto
+(
+	PTTBroj VARCHAR(12) PRIMARY KEY NOT NULL,
+	Naziv VARCHAR(100) NOT NULL,
+	Skracenica VARCHAR(5) NOT NULL
+)
+
+
+CREATE TABLE Student
+(
+	MB VARCHAR(13) PRIMARY KEY NOT NULL,
+	BrojIndeksa VARCHAR(9) NOT NULL,
+	Ime VARCHAR(100) NOT NULL,
+	Prezime VARCHAR(100) NOT NULL,
+	Adresa VARCHAR(100) NOT NULL,
+	PTTBrojPrebivaliste VARCHAR(12) NOT NULL,
+	PTTBrojRodnoMesto VARCHAR(12) NULL,
+	CONSTRAINT FK_Prebivaliste FOREIGN KEY (PttBrojPrebivaliste) REFERENCES Mesto(PTTBroj),
+	CONSTRAINT FK_RodnoMesto FOREIGN KEY (PttBrojRodnoMesto) REFERENCES Mesto(PTTBroj),
+)
+
+
+
+
+
+
+
+
+
+
+
+

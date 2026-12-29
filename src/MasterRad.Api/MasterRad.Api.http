@@ -1,0 +1,164 @@
+@host = http://localhost:5258
+# Change to mongo to run the same requests against MongoDB.
+@database = sql
+
+### Case 1: create a place
+POST {{host}}/api/{{database}}/mesta
+Content-Type: application/json
+
+{ "pttBroj": "11000", "naziv": "Beograd", "skracenica": "BG" }
+
+### List places
+GET {{host}}/api/{{database}}/mesta
+
+### Update a place
+PUT {{host}}/api/{{database}}/mesta/11000
+Content-Type: application/json
+
+{ "naziv": "Beograd", "skracenica": "BGD" }
+
+### Create a student (pttBrojRodnoMesto is optional)
+POST {{host}}/api/{{database}}/studenti
+Content-Type: application/json
+
+{
+  "mb": "0101999710006",
+  "brojIndeksa": "2025/0001",
+  "ime": "Ana",
+  "prezime": "Ilić",
+  "adresa": "Ulica 1",
+  "pttBrojPrebivaliste": "11000",
+  "pttBrojRodnoMesto": null
+}
+
+### Read a student with both places
+GET {{host}}/api/{{database}}/studenti/0101999710006
+
+### Delete a place that is in use (409)
+DELETE {{host}}/api/{{database}}/mesta/11000
+
+### Delete a student
+DELETE {{host}}/api/{{database}}/studenti/0101999710006
+
+### Case 2: create a manufacturer (the id is in the response; statusAktivan defaults to true)
+POST {{host}}/api/{{database}}/proizvodjaci
+Content-Type: application/json
+
+{ "naziv": "Sloboda", "skraceniNaziv": "SL", "godinaOsnivanja": 1948, "delatnost": "Kućni aparati" }
+
+### List manufacturers with their seat history
+GET {{host}}/api/{{database}}/proizvodjaci
+
+### Add a seat (the place must exist)
+POST {{host}}/api/{{database}}/proizvodjaci/1/sedista
+Content-Type: application/json
+
+{ "pttBroj": "11000", "od": "2020-01-01" }
+
+### Read a manufacturer with its seat history
+GET {{host}}/api/{{database}}/proizvodjaci/1
+
+### Delete a seat
+DELETE {{host}}/api/{{database}}/proizvodjaci/1/sedista/11000/2020-01-01
+
+### Delete a manufacturer (409 while it has seats)
+DELETE {{host}}/api/{{database}}/proizvodjaci/1
+
+### Case 3: create a teacher
+POST {{host}}/api/{{database}}/nastavnici
+Content-Type: application/json
+
+{ "maticniBroj": "0101970710001", "ime": "Đorđe", "prezime": "Ilić" }
+
+### Add a salary (redniBroj is chosen by the client)
+POST {{host}}/api/{{database}}/nastavnici/0101970710001/plate
+Content-Type: application/json
+
+{ "redniBroj": 1, "datumIsplate": "2025-01-31T00:00:00", "iznos": 120000.50 }
+
+### Read a teacher with all salaries
+GET {{host}}/api/{{database}}/nastavnici/0101970710001
+
+### Update a salary
+PUT {{host}}/api/{{database}}/nastavnici/0101970710001/plate/1
+Content-Type: application/json
+
+{ "datumIsplate": "2025-01-31T00:00:00", "iznos": 125000 }
+
+### Delete a salary
+DELETE {{host}}/api/{{database}}/nastavnici/0101970710001/plate/1
+
+### Delete a teacher together with all salaries
+DELETE {{host}}/api/{{database}}/nastavnici/0101970710001
+
+### Case 4: create a domestic supplier (no country allowed)
+POST {{host}}/api/{{database}}/dobavljaci
+Content-Type: application/json
+
+{ "sifra": 1, "naziv": "Domaći d.o.o.", "mesto": "Čačak", "tip": "D" }
+
+### Create a foreign supplier (country required)
+POST {{host}}/api/{{database}}/dobavljaci
+Content-Type: application/json
+
+{ "sifra": 2, "naziv": "Straniero", "tip": "S", "drzava": "Italija" }
+
+### List suppliers
+GET {{host}}/api/{{database}}/dobavljaci
+
+### A foreign supplier without a country (400)
+PUT {{host}}/api/{{database}}/dobavljaci/2
+Content-Type: application/json
+
+{ "naziv": "Straniero", "tip": "S" }
+
+### Delete a supplier
+DELETE {{host}}/api/{{database}}/dobavljaci/2
+
+### Case 5: create the first employee, who is their own supervisor
+POST {{host}}/api/{{database}}/zaposleni
+Content-Type: application/json
+
+{ "sifra": 1, "ime": "Ana", "prezime": "Đorđević", "nadredjeniSifra": 1 }
+
+### Create an employee who reports to the first one
+POST {{host}}/api/{{database}}/zaposleni
+Content-Type: application/json
+
+{ "sifra": 2, "ime": "Marko", "prezime": "Ilić", "nadredjeniSifra": 1 }
+
+### List employees with their supervisors
+GET {{host}}/api/{{database}}/zaposleni
+
+### Delete an employee who supervises someone else (409)
+DELETE {{host}}/api/{{database}}/zaposleni/1
+
+### Case 6: create a part (weight and price required)
+POST {{host}}/api/{{database}}/proizvodi
+Content-Type: application/json
+
+{ "sifra": 1, "naziv": "Točak", "vrsta": "D", "tezina": 1.25, "cena": 3000 }
+
+### Create an assembly
+POST {{host}}/api/{{database}}/proizvodi
+Content-Type: application/json
+
+{ "sifra": 10, "naziv": "Bicikl", "vrsta": "S" }
+
+### Add a component to the assembly
+POST {{host}}/api/{{database}}/proizvodi/10/stavke
+Content-Type: application/json
+
+{ "proizvodSifra": 1, "kolicina": 2 }
+
+### Change the quantity of a component
+PUT {{host}}/api/{{database}}/proizvodi/10/stavke/1
+Content-Type: application/json
+
+{ "kolicina": 3 }
+
+### Read an assembly with its components
+GET {{host}}/api/{{database}}/proizvodi/10
+
+### Remove a component
+DELETE {{host}}/api/{{database}}/proizvodi/10/stavke/1

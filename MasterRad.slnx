@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MasterRad.Api/MasterRad.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MasterRad.IntegrationTests/MasterRad.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

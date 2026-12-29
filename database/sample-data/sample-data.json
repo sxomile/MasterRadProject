@@ -1,0 +1,72 @@
+{
+  "mesta": [
+    { "pttBroj": "11000", "naziv": "Beograd", "skracenica": "BG" },
+    { "pttBroj": "21000", "naziv": "Novi Sad", "skracenica": "NS" },
+    { "pttBroj": "18000", "naziv": "Niš", "skracenica": "NI" },
+    { "pttBroj": "32000", "naziv": "Čačak", "skracenica": "ČA" },
+    { "pttBroj": "34000", "naziv": "Крагујевац", "skracenica": "КГ" }
+  ],
+  "studenti": [
+    { "mb": "0101002710001", "brojIndeksa": "2021/0001", "ime": "Ana", "prezime": "Jovanović", "adresa": "Vojvode Stepe 1", "pttBrojPrebivaliste": "11000", "pttBrojRodnoMesto": "32000" },
+    { "mb": "0202002710002", "brojIndeksa": "2021/0002", "ime": "Marko", "prezime": "Đorđević", "adresa": "Jove Ilića 2", "pttBrojPrebivaliste": "11000", "pttBrojRodnoMesto": "11000" },
+    { "mb": "0303002710003", "brojIndeksa": "2021/0003", "ime": "Јелена", "prezime": "Петровић", "adresa": "Краља Петра 3", "pttBrojPrebivaliste": "34000", "pttBrojRodnoMesto": "18000" },
+    { "mb": "0404002710004", "brojIndeksa": "2021/0004", "ime": "Ivan", "prezime": "Nikolić", "adresa": "Dunavska 4", "pttBrojPrebivaliste": "21000", "pttBrojRodnoMesto": null }
+  ],
+  "proizvodjaci": [
+    {
+      "naziv": "Primer Elektronika", "skraceniNaziv": "PE", "telefon": "011/000-001", "email": "info@elektronika.example",
+      "webSajt": "https://elektronika.example", "godinaOsnivanja": 1995, "delatnost": "Elektronika", "statusAktivan": true,
+      "sedista": [
+        { "pttBroj": "32000", "od": "1995-03-01" },
+        { "pttBroj": "11000", "od": "2005-06-15" },
+        { "pttBroj": "32000", "od": "2018-01-01" }
+      ]
+    },
+    {
+      "naziv": "Primer Nameštaj", "skraceniNaziv": "PN", "godinaOsnivanja": 2010, "delatnost": "Nameštaj", "statusAktivan": true,
+      "sedista": [{ "pttBroj": "21000", "od": "2018-01-01" }]
+    },
+    { "naziv": "Primer Tekstil", "delatnost": "Tekstil", "statusAktivan": false, "sedista": [] }
+  ],
+  "nastavnici": [
+    {
+      "maticniBroj": "0505970710005", "ime": "Milica", "prezime": "Savić",
+      "plate": [
+        { "redniBroj": 1, "datumIsplate": "2025-01-31T00:00:00", "iznos": 120000 },
+        { "redniBroj": 2, "datumIsplate": "2025-02-28T00:00:00", "iznos": 120000 },
+        { "redniBroj": 3, "datumIsplate": "2025-03-31T00:00:00", "iznos": 125500.5 }
+      ]
+    },
+    {
+      "maticniBroj": "0606965710006", "ime": "Петар", "prezime": "Илић",
+      "plate": [{ "redniBroj": 1, "datumIsplate": "2025-01-31T00:00:00", "iznos": 135000 }]
+    },
+    { "maticniBroj": "0707980710007", "ime": "Vesna", "prezime": "Kostić", "plate": [] }
+  ],
+  "dobavljaci": [
+    { "sifra": 1, "naziv": "Primer Sirovine", "adresa": "Industrijska 10", "vrsta": "Sirovine", "mesto": "Čačak", "tip": "D" },
+    { "sifra": 2, "naziv": "Primer Ambalaža", "vrsta": "Ambalaža", "mesto": "Novi Sad", "tip": "D" },
+    { "sifra": 3, "naziv": "Esempio Forniture", "adresa": "Via Esempio 5", "vrsta": "Delovi", "mesto": "Milano", "tip": "S", "drzava": "Italija" },
+    { "sifra": 4, "naziv": "Beispiel Technik", "vrsta": "Mašine", "tip": "S", "drzava": "Nemačka" }
+  ],
+  "zaposleni": [
+    { "sifra": 1, "ime": "Dragana", "prezime": "Marković", "nadredjeniSifra": 1 },
+    { "sifra": 2, "ime": "Nikola", "prezime": "Stanković", "nadredjeniSifra": 1 },
+    { "sifra": 3, "ime": "Сања", "prezime": "Павловић", "nadredjeniSifra": 1 },
+    { "sifra": 4, "ime": "Luka", "prezime": "Živković", "nadredjeniSifra": 2 },
+    { "sifra": 5, "ime": "Tamara", "prezime": "Ristić", "nadredjeniSifra": 2 },
+    { "sifra": 6, "ime": "Filip", "prezime": "Lazić", "nadredjeniSifra": 4 }
+  ],
+  "proizvodi": [
+    { "sifra": 1, "naziv": "Ram", "vrsta": "D", "tezina": 2.4, "cena": 15000 },
+    { "sifra": 2, "naziv": "Felna", "vrsta": "D", "tezina": 0.55, "cena": 3200 },
+    { "sifra": 3, "naziv": "Guma", "vrsta": "D", "tezina": 0.6, "cena": 1800 },
+    { "sifra": 4, "naziv": "Žbica", "vrsta": "D", "tezina": 0.01, "cena": 25.5 },
+    { "sifra": 10, "naziv": "Točak", "vrsta": "S",
+      "stavke": [{ "proizvodSifra": 2, "kolicina": 1 }, { "proizvodSifra": 3, "kolicina": 1 }, { "proizvodSifra": 4, "kolicina": 32 }] },
+    { "sifra": 11, "naziv": "Bicikl", "vrsta": "S",
+      "stavke": [{ "proizvodSifra": 1, "kolicina": 1 }, { "proizvodSifra": 10, "kolicina": 2 }] },
+    { "sifra": 12, "naziv": "Tricikl", "vrsta": "S",
+      "stavke": [{ "proizvodSifra": 1, "kolicina": 1 }, { "proizvodSifra": 10, "kolicina": 3 }] }
+  ]
+}

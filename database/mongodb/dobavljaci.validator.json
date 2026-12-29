@@ -1,0 +1,19 @@
+{
+  "$jsonSchema": {
+    "description": "Case 4: replaces CK_Dobavljac_Tip and CK_Dobavljac_Drzava",
+    "bsonType": "object",
+    "required": ["tip"],
+    "oneOf": [
+      {
+        "description": "D = domestic: no country",
+        "properties": { "tip": { "enum": ["D"] } },
+        "not": { "required": ["drzava"] }
+      },
+      {
+        "description": "S = foreign: a country is required",
+        "properties": { "tip": { "enum": ["S"] }, "drzava": { "bsonType": "string" } },
+        "required": ["drzava"]
+      }
+    ]
+  }
+}
