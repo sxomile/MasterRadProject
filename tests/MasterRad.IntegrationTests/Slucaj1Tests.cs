@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using MasterRad.Api.Dtos;
 using MasterRad.Api.Models;
 using MasterRad.IntegrationTests.Infrastructure;
 using MongoDB.Bson;
@@ -187,6 +188,54 @@ public abstract class Slucaj1Tests(DatabaseFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Mesta_are_deleted_by_range_with_both_ends_included()
+    {
+        foreach (var pttBroj in new[] { "GEN0000001", "GEN0000002", "GEN0000003", "GEN0000004" })
+        {
+            await CreateMestoAsync(new Mesto(pttBroj, "Mesto", "M"));
+        }
+
+        await CreateMestoAsync(Beograd);
+
+        Assert.Equal(2, await DeleteMestaAsync("GEN0000002", "GEN0000003"));
+        Assert.Equal(
+            ["11000", "GEN0000001", "GEN0000004"],
+            (await Client.GetFromJsonAsync<List<Mesto>>("mesta"))!.Select(m => m.PttBroj));
+        Assert.Equal(0, await DeleteMestaAsync("GEN0000002", "GEN0000003"));
+        Assert.Equal(0, await DeleteMestaAsync("GEN0000004", "GEN0000001"));
+    }
+
+    [Theory]
+    [InlineData("11000", "20000")] // residence
+    [InlineData("30000", "32000")] // birthplace
+    public async Task No_place_in_a_range_is_deleted_if_one_is_in_use(string first, string last)
+    {
+        await CreateMestoAsync(Beograd);
+        await CreateMestoAsync(new Mesto("18000", "Niš", "NI"));
+        await CreateMestoAsync(new Mesto("31000", "Užice", "UE"));
+        await CreateMestoAsync(Cacak);
+        await CreateStudentAsync(StudentBody(rodnoMesto: "32000"));
+
+        var response = await Client.DeleteAsync($"mesta?pocetniPttBroj={first}&krajnjiPttBroj={last}");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(4, (await Client.GetFromJsonAsync<List<Mesto>>("mesta"))!.Count);
+
+        // The student uses only the places outside this range.
+        Assert.Equal(2, await DeleteMestaAsync("18000", "31000"));
+    }
+
+    [Fact]
+    public async Task Range_without_both_ends_is_rejected()
+    {
+        await CreateMestoAsync(Beograd);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await Client.DeleteAsync("mesta")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Client.DeleteAsync("mesta?pocetniPttBroj=1")).StatusCode);
+        Assert.Single((await Client.GetFromJsonAsync<List<Mesto>>("mesta"))!);
+    }
+
+    [Fact]
     public async Task Field_length_is_limited_by_column_size_in_bytes()
     {
         // VARCHAR(5) holds "ČĆa" (5 bytes in UTF-8), but not "ČĆŽ" (6 bytes).
@@ -217,6 +266,10 @@ public abstract class Slucaj1Tests(DatabaseFixture fixture) : IAsyncLifetime
         Assert.Equal(Beograd, (await GetStudentAsync()).Prebivaliste);
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync("mesta/11000%20")).StatusCode);
     }
+
+    private async Task<long> DeleteMestaAsync(string first, string last) =>
+        (await Client.DeleteFromJsonAsync<BrisanjeResponse>(
+            $"mesta?pocetniPttBroj={first}&krajnjiPttBroj={last}"))!.Obrisano;
 
     protected async Task CreateMestoAsync(Mesto mesto) =>
         (await Client.PostAsJsonAsync("mesta", mesto)).EnsureSuccessStatusCode();

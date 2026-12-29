@@ -37,6 +37,9 @@ GET {{host}}/api/{{database}}/studenti/0101999710006
 ### Delete a place that is in use (409)
 DELETE {{host}}/api/{{database}}/mesta/11000
 
+### Delete a range of places (409 and nothing deleted if any is still in use)
+DELETE {{host}}/api/{{database}}/mesta?pocetniPttBroj=GEN0000001&krajnjiPttBroj=GEN0000020
+
 ### Delete a student
 DELETE {{host}}/api/{{database}}/studenti/0101999710006
 
@@ -162,3 +165,36 @@ GET {{host}}/api/{{database}}/proizvodi/10
 
 ### Remove a component
 DELETE {{host}}/api/{{database}}/proizvodi/10/stavke/1
+
+### Case 1 measurements: create test data (or use database/test-data/slucaj1.ps1)
+POST {{host}}/api/{{database}}/slucaj1/podaci
+Content-Type: application/json
+
+{ "brojStudenata": 5000, "brojMesta": 500 }
+
+### Test 1: find a student by MB
+GET {{host}}/api/{{database}}/slucaj1/test1-po-mb?mb=9000000002500
+
+### Test 2: find students by place of residence
+GET {{host}}/api/{{database}}/slucaj1/test2-po-prebivalistu?pttBroj=GEN0000003
+
+### Test 3: list students with residence and birthplace
+GET {{host}}/api/{{database}}/slucaj1/test3-sa-mestima?prikazi=20
+
+### Test 4: insert a batch of students
+POST {{host}}/api/{{database}}/slucaj1/test4-unos
+Content-Type: application/json
+
+{ "brojStudenata": 1000 }
+
+### Test 5: change the residence of a batch of students
+PUT {{host}}/api/{{database}}/slucaj1/test5-izmena
+Content-Type: application/json
+
+{ "pocetniMb": "9000000005001", "krajnjiMb": "9000000006000", "noviPttBroj": "GEN0000001" }
+
+### Test 6: delete a batch of students
+DELETE {{host}}/api/{{database}}/slucaj1/test6-brisanje?pocetniMb=9000000005001&krajnjiMb=9000000006000
+
+### Delete all generated data
+DELETE {{host}}/api/{{database}}/slucaj1/podaci

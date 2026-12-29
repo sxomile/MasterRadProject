@@ -40,6 +40,9 @@ public class StudentDocument
         PttPrebivaliste = student.PttBrojPrebivaliste,
         PttRodnoMesto = student.PttBrojRodnoMesto
     };
+
+    public Student ToStudent() =>
+        new(Mb, BrojIndeksa, Ime, Prezime, Adresa, PttPrebivaliste, PttRodnoMesto);
 }
 
 /// <summary>The result of joining a student with both places through $lookup; never stored.</summary>

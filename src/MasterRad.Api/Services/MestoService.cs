@@ -38,5 +38,9 @@ public class MestoService(IMestoRepository repository)
         }
     }
 
+    public async Task<BrisanjeResponse> DeleteRangeAsync(
+        string pocetniPttBroj, string krajnjiPttBroj, CancellationToken cancellationToken) =>
+        new(await repository.DeleteRangeAsync(pocetniPttBroj.Trim(), krajnjiPttBroj.Trim(), cancellationToken));
+
     private static NotFoundException NotFound(string pttBroj) => new($"Mesto '{pttBroj}' does not exist.");
 }

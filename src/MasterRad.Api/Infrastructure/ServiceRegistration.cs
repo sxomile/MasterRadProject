@@ -2,6 +2,7 @@ using MasterRad.Api.Repositories;
 using MasterRad.Api.Repositories.Mongo;
 using MasterRad.Api.Repositories.SqlServer;
 using MasterRad.Api.Services;
+using MasterRad.Api.Testing;
 using MongoDB.Driver;
 
 namespace MasterRad.Api.Infrastructure;
@@ -35,6 +36,8 @@ public static class ServiceRegistration
         services.AddRepository<IZaposleniRepository, SqlZaposleniRepository, MongoZaposleniRepository>();
         services.AddRepository<IProizvodRepository, SqlProizvodRepository, MongoProizvodRepository>();
 
+        services.AddRepository<ISlucaj1TestRepository, SqlSlucaj1TestRepository, MongoSlucaj1TestRepository>();
+
         return services;
     }
 
@@ -47,6 +50,11 @@ public static class ServiceRegistration
         services.AddScoped<DobavljacService>();
         services.AddScoped<ZaposleniService>();
         services.AddScoped<ProizvodService>();
+
+        services.AddSingleton<MeasurementLock>();
+        services.AddSingleton<MongoCpuClock>();
+        services.AddSingleton<MongoQueryMeter>();
+        services.AddScoped<Slucaj1TestService>();
 
         return services;
     }

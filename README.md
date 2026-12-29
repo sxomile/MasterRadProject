@@ -41,6 +41,77 @@ powershell -ExecutionPolicy Bypass -File database/sample-data/load-sample-data.p
 
 It stops without changing anything if either database already contains data.
 
+## Case 1 measurements
+
+### Test data
+
+With the API running, this creates or deletes the same generated students and places in both databases:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File database/test-data/slucaj1.ps1 Create -Size Small    # 50 students, 20 places
+powershell -ExecutionPolicy Bypass -File database/test-data/slucaj1.ps1 Create -Size Medium   # 5 000 and 500
+powershell -ExecutionPolicy Bypass -File database/test-data/slucaj1.ps1 Create -Size Large    # 2 000 000 and 5 000
+powershell -ExecutionPolicy Bypass -File database/test-data/slucaj1.ps1 Delete
+```
+
+Other sizes: `-Students 100000 -Places 1000`. One database only: `-Database sql`. Delete the old data before creating new.
+
+Generated records are recognized by their keys: students are numbered from `9000000000001`, places from `GEN0000001`.
+`Delete` removes only those. It refuses if a record of yours refers to a generated place.
+
+To delete only some places, use `DELETE /mesta?pocetniPttBroj=GEN0000001&krajnjiPttBroj=GEN0000020`. If a student or a seat
+still uses any place in the range, nothing is deleted, so delete those students first.
+
+With the large set loaded, avoid `GET /studenti`: it returns every student. The queries below show a limited number of rows.
+
+### Queries
+
+All are under `/api/sql/slucaj1/` and `/api/mongo/slucaj1/`. `prikazi` limits the rows shown (default 20), not the query:
+every row is still read and counted in `rowCount`. Each response also contains the exact statement that was executed.
+
+| Test | Request | SQL Server | MongoDB |
+|---|---|---|---|
+| 1 | `GET test1-po-mb?mb=` | `SELECT` by key | `find` by `_id` |
+| 2 | `GET test2-po-prebivalistu?pttBroj=` | `SELECT` by residence | `find` by `pttPrebivaliste` |
+| 3 | `GET test3-sa-mestima` | `INNER JOIN` + `LEFT JOIN` | two `$lookup` stages |
+| 4 | `POST test4-unos` | `INSERT ... SELECT` from `#StudentZaUnos` | `$merge` from `studentiZaUnos` |
+| 5 | `PUT test5-izmena` | `UPDATE ... BETWEEN` | `updateMany` with `$gte` and `$lte` |
+| 6 | `DELETE test6-brisanje?pocetniMb=&krajnjiMb=` | `DELETE ... BETWEEN` | `deleteMany` with `$gte` and `$lte` |
+
+Test 4 numbers the new students after the last generated one. Filling the staging table or collection is not measured, and it
+is removed afterwards. Tests 5 and 6 change whatever is in the range, including your own students. To return to the starting
+state after tests 4 to 6, delete and create the data again.
+
+### Metrics
+
+| Field | SQL Server | MongoDB |
+|---|---|---|
+| `executionTimeMs` | Measured in the API, from sending the query to reading the last row | The same |
+| `serverTimeMs` | `STATISTICS TIME`, elapsed | Profiler, `millis` |
+| `logicalReads` | 8 KB pages read from memory | Documents examined |
+| `cpuTimeMs` | CPU time of the query | CPU time of the whole `mongod` process meanwhile |
+| `physicalReadsKb` | Pages read from disk, including read-ahead | Bytes the server read from disk meanwhile |
+| `storageSizeKb` | Used pages, with the primary key | Compressed files, with the `_id` index |
+
+What to keep in mind when comparing:
+
+- **Logical reads have different units.** A page holds many students, so compare how each number grows with the data, not
+  the two numbers with each other.
+- **MongoDB CPU time is approximate.** MongoDB reports it per query only on Linux. Here it comes from Windows, in steps of
+  about 16 ms, and includes anything else the server does. SQL Server's own number is also coarse for short queries.
+- **The first run is different.** In SQL Server it includes compiling the query and sometimes creating statistics, which took
+  about 0.6 s for 100 000 students. Repeat a query and compare the later runs.
+- **Physical reads depend on free memory.** They are 0 when the data is already in memory; restart the database service to
+  measure from a cold start. If Windows is short of memory, SQL Server cannot keep a large table cached and reads it from
+  disk every time. Close other programs before measuring the large set.
+- **Repeat the large tests.** If elapsed time is far above CPU time, the query was mostly waiting, often because the
+  computer was busy with something else.
+- **Test 3 on the large set takes minutes in MongoDB** (3.5 minutes in a trial), so let the request finish.
+- **The two sizes are not alike.** MongoDB compresses its files and SQL Server does not. MongoDB also reuses freed space
+  instead of returning it, so its size does not shrink right after test 6.
+- **Joins.** Test 3 uses `$first` instead of `$unwind`, because that was about a third faster in MongoDB 8.2.
+- Measurements run one at a time, so that they do not disturb each other. `details` shows what the numbers came from.
+
 ## Structure
 
 | Folder | Content |
@@ -48,9 +119,11 @@ It stops without changing anything if either database already contains data.
 | `database/sqlserver` | The original DDL scripts, unmodified, and the script that runs them |
 | `database/mongodb` | Collection validators and the script that applies them |
 | `database/sample-data` | Sample records and the script that loads them into both databases |
+| `database/test-data` | Script that creates and deletes generated data for measurements |
 | `src/MasterRad.Api/Controllers` | HTTP only |
 | `src/MasterRad.Api/Services` | Shared logic, unaware of the database |
 | `src/MasterRad.Api/Repositories` | Interfaces, with one implementation in `SqlServer` and one in `Mongo` |
+| `src/MasterRad.Api/Testing` | Data generator and the code that collects metrics |
 | `tests/MasterRad.IntegrationTests` | One suite per case, run against both databases |
 
 The route selects the database: `/api/sql/studenti` or `/api/mongo/studenti`.

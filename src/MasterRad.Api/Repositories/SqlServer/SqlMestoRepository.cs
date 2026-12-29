@@ -97,6 +97,29 @@ public class SqlMestoRepository(SqlConnectionFactory connectionFactory) : IMesto
         }
     }
 
+    public async Task<long> DeleteRangeAsync(
+        string pocetniPttBroj, string krajnjiPttBroj, CancellationToken cancellationToken)
+    {
+        const string sql = "DELETE FROM Mesto WHERE PTTBroj BETWEEN @PocetniPttBroj AND @KrajnjiPttBroj;";
+
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+
+        // No time limit: checking the foreign keys scans all students, because those columns have no index.
+        await using var command = new SqlCommand(sql, connection) { CommandTimeout = 0 };
+        command.Parameters.AddVarChar("@PocetniPttBroj", pocetniPttBroj);
+        command.Parameters.AddVarChar("@KrajnjiPttBroj", krajnjiPttBroj);
+
+        try
+        {
+            return await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (SqlException ex) when (ex.IsConstraintViolation())
+        {
+            throw new ConflictException(
+                $"A mesto from '{pocetniPttBroj}' to '{krajnjiPttBroj}' is still in use. Nothing was deleted.", ex);
+        }
+    }
+
     private static void AddParameters(SqlCommand command, Mesto mesto)
     {
         command.Parameters.AddVarChar("@PttBroj", mesto.PttBroj);

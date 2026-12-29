@@ -213,6 +213,9 @@ public abstract class Slucaj2Tests(DatabaseFixture fixture) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Conflict, (await Client.DeleteAsync($"proizvodjaci/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await Client.DeleteAsync("mesta/11000")).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            (await Client.DeleteAsync("mesta?pocetniPttBroj=11000&krajnjiPttBroj=11000")).StatusCode);
 
         await Client.DeleteAsync($"proizvodjaci/{id}/sedista/11000/2020-01-01");
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync($"proizvodjaci/{id}")).StatusCode);

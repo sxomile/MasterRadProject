@@ -74,4 +74,34 @@ public class MongoMestoRepository(IMongoDatabase database) : IMestoRepository
 
         return result.DeletedCount > 0;
     }
+
+    public async Task<long> DeleteRangeAsync(
+        string pocetniPttBroj, string krajnjiPttBroj, CancellationToken cancellationToken)
+    {
+        // Checked before deleting, with the same limitation as in DeleteAsync.
+        var student = Builders<StudentDocument>.Filter;
+        var studentInRange =
+            (student.Gte(s => s.PttPrebivaliste, pocetniPttBroj) & student.Lte(s => s.PttPrebivaliste, krajnjiPttBroj))
+            | (student.Gte(s => s.PttRodnoMesto, pocetniPttBroj) & student.Lte(s => s.PttRodnoMesto, krajnjiPttBroj));
+
+        // ElemMatch: one and the same seat has to be in the range.
+        var sediste = Builders<SedisteDocument>.Filter;
+        var sedisteInRange = Builders<ProizvodjacDocument>.Filter.ElemMatch(
+            p => p.Sedista,
+            sediste.Gte(s => s.PttBroj, pocetniPttBroj) & sediste.Lte(s => s.PttBroj, krajnjiPttBroj));
+
+        if (await _studenti.Find(studentInRange).AnyAsync(cancellationToken)
+            || await _proizvodjaci.Find(sedisteInRange).AnyAsync(cancellationToken))
+        {
+            throw new ConflictException(
+                $"A mesto from '{pocetniPttBroj}' to '{krajnjiPttBroj}' is still in use. Nothing was deleted.");
+        }
+
+        var mesto = Builders<MestoDocument>.Filter;
+        var result = await _mesta.DeleteManyAsync(
+            mesto.Gte(m => m.PttBroj, pocetniPttBroj) & mesto.Lte(m => m.PttBroj, krajnjiPttBroj),
+            cancellationToken);
+
+        return result.DeletedCount;
+    }
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MasterRad.Api.Dtos;
 using MasterRad.Api.Models;
 using MasterRad.Api.Services;
@@ -48,4 +49,13 @@ public class MestaController(MestoService service) : DatabaseControllerBase
         await service.DeleteAsync(pttBroj, cancellationToken);
         return NoContent();
     }
+
+    [HttpDelete]
+    [EndpointSummary("Delete places in a range of PTT numbers, both ends included; none if any is still in use")]
+    [ProducesResponseType<BrisanjeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public Task<BrisanjeResponse> DeleteRange(
+        [Required] string pocetniPttBroj, [Required] string krajnjiPttBroj, CancellationToken cancellationToken) =>
+        service.DeleteRangeAsync(pocetniPttBroj, krajnjiPttBroj, cancellationToken);
 }
